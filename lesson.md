@@ -3058,3 +3058,107 @@ flowchart TD
 - **Time Travel:** Revisit previous workflow states.
 
 -------------------------------------------------------------------------------------------
+
+## 11. # 🌊 What is Streaming in LLMs?
+
+**Streaming** in LLMs means the model starts sending tokens (words) as soon as they are generated, instead of waiting for the entire response to be ready before returning it.
+
+In simple words, streaming allows users to see the AI's response gradually rather than waiting for the complete answer.
+
+## ⚡ Why Streaming?
+
+1. **Faster Response Time**
+   - Reduces waiting time.
+   - Helps reduce user drop-off rates.
+
+2. **Mimics Human-Like Conversation**
+   - Builds trust.
+   - Makes the interaction feel natural.
+   - Keeps users engaged.
+
+3. **Important for Multi-Modal UIs**
+   - Useful when building interfaces that handle different types of content.
+
+4. **Better User Experience for Long Outputs**
+   - Particularly useful when generating long responses, such as code.
+
+5. **Cancellation Support**
+   - Users can cancel generation midway.
+   - Helps save tokens and computational resources.
+
+6. **Interleaving UI Updates**
+   - Allows applications to display updates while the model is working.
+   - Examples:
+     - Show "Thinking..."
+     - Display tool execution results.
+     - Show intermediate updates.
+
+## 🔄 How Streaming Works
+
+Instead of generating the entire response first, the LLM sends generated tokens progressively to the application.
+
+### Flowchart
+
+```mermaid
+flowchart TD
+    A([User Sends Query]) --> B[LLM Starts Generating]
+    B --> C[Generate Tokens]
+    C --> D[Send Tokens to UI]
+    D --> E{Generation Complete?}
+    E -->|No| C
+    E -->|Yes| F([Display Complete Response])
+```
+
+## 💡 Example
+
+**User Query:**
+
+"What is Artificial Intelligence?"
+
+**Without Streaming:**
+
+```text
+User Query
+    ↓
+LLM Generates Entire Response
+    ↓
+Wait Until Generation Completes
+    ↓
+Display Complete Response
+```
+
+**With Streaming:**
+
+```text
+User Query
+    ↓
+LLM Starts Generating
+    ↓
+"What"
+    ↓
+"What is"
+    ↓
+"What is Artificial"
+    ↓
+"What is Artificial Intelligence?"
+    ↓
+Complete Response
+```
+
+## 🌍 Real-World Example
+
+Consider ChatGPT generating a long explanation.
+
+1. You enter a question.
+2. ChatGPT starts generating the response.
+3. The first few words appear immediately.
+4. The remaining words appear progressively.
+5. You can read the answer while it is still being generated.
+
+This is an example of **Streaming**.
+
+## 🧠 Key Takeaways
+
+- **Streaming:** Sends generated tokens progressively.
+- **Without Streaming:** Waits for the complete response before displaying it.
+- **Main Advantage:** Faster perceived response time and better user experience.
