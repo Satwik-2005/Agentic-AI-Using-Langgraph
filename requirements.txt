@@ -22,3 +22,6 @@ ipykernel
 ipython
 
 streamlit
+
+
+langgraph-checkpoint-sqlite
