@@ -25,3 +25,6 @@ streamlit
 
 
 langgraph-checkpoint-sqlite
+
+
+ddgs
