@@ -3333,3 +3333,896 @@ flowchart TD
 **Remember:**
 
 Project → Contains Traces → Traces contain Runs.
+
+-----------------------------------------------------------------------
+
+# 🔌 What is MCP (Model Context Protocol)?
+
+**MCP stands for Model Context Protocol.**
+
+MCP is an open protocol that helps AI applications connect with external tools, databases, files, and services.
+
+In simple words, **MCP acts as a bridge between an AI application and external systems.**
+
+It allows an AI model to access information and perform actions using external services without requiring a separate custom integration for every service.
+
+### 💡 Example
+
+Suppose you have an AI chatbot and you want it to:
+
+- Read files from your computer.
+- Search information on GitHub.
+- Retrieve data from a database.
+- Send emails.
+- Access external APIs.
+
+MCP makes it easier to connect these services to your AI application.
+
+---
+
+# 1. Why Do We Need MCP?
+
+Without MCP, developers often need to write separate integration code to connect different services with their AI applications.
+
+MCP provides a common way to connect AI applications with external services.
+
+### Benefits of MCP
+
+1. **Standardization**
+   - Provides a common way for AI applications to communicate with external services.
+
+2. **Reusability**
+   - The same MCP server can be used by multiple compatible AI applications.
+
+3. **Flexibility**
+   - Easily connect different tools, databases, files, and APIs.
+
+4. **Scalability**
+   - An AI application can connect to multiple MCP servers.
+
+5. **Easy Integration**
+   - Reduces the need to write separate integration logic for every external service.
+
+---
+
+# 2. Architecture of MCP
+
+MCP follows a **Client-Server Architecture**.
+
+It consists of three main components:
+
+### 1. MCP Host
+
+The MCP Host is the main AI application where the user interacts with the AI.
+
+**Responsibilities:**
+- Receives user queries.
+- Manages the LLM.
+- Manages MCP clients.
+- Controls communication with external services.
+
+**Examples:**
+- Claude Desktop
+- AI-powered IDEs
+- Custom AI applications
+
+### 2. MCP Client
+
+The MCP Client acts as a connection between the MCP Host and MCP Server.
+
+**Responsibilities:**
+- Connects to MCP servers.
+- Sends requests to MCP servers.
+- Receives responses from MCP servers.
+- Maintains communication with the server.
+
+### 3. MCP Server
+
+An MCP Server is a program that provides external capabilities to an AI application.
+
+It can provide access to:
+- Tools
+- Resources
+- Prompts
+
+**Examples:**
+- GitHub MCP Server
+- File System MCP Server
+- Database MCP Server
+- Google Drive MCP Server
+
+### 🔄 MCP Architecture Flowchart
+
+```mermaid
+flowchart TD
+    A[User] --> B[MCP Host / AI Application]
+    B --> C[LLM]
+    B --> D[MCP Client]
+
+    D <-->|MCP Communication| E[MCP Server]
+
+    E --> F[Tools]
+    E --> G[Resources]
+    E --> H[Prompts]
+
+    F --> I[External APIs]
+    G --> J[Files and Databases]
+    H --> K[Reusable Instructions]
+
+    I --> E
+    J --> E
+    K --> E
+```
+
+**Remember:**
+
+- Host = Main AI Application
+- Client = Connects to the Server
+- Server = Provides external capabilities
+
+---
+
+# 3. Core Features of MCP
+
+MCP servers can expose three important capabilities.
+
+## 3.1 Tools 🛠️
+
+Tools are functions that allow an AI application to perform actions.
+
+**Examples:**
+- Search the web.
+- Read or write files.
+- Execute database queries.
+- Send emails.
+- Call external APIs.
+
+**Real-world example:**
+
+If a user asks, "Send an email to my professor", the AI can use an email tool to perform that action.
+
+## 3.2 Resources 📂
+
+Resources provide information or data to an AI application.
+
+**Examples:**
+- PDF documents.
+- Text files.
+- Database records.
+- Configuration files.
+- Application data.
+
+**Real-world example:**
+
+If a user asks, "What is mentioned in my project documentation?", the AI can access the document through an MCP resource.
+
+## 3.3 Prompts 📝
+
+Prompts are reusable instructions or templates that help users perform common tasks.
+
+**Examples:**
+- Code review instructions.
+- Data analysis templates.
+- Customer support templates.
+- Report generation templates.
+
+**Real-world example:**
+
+A developer can use a reusable code review prompt to ask the AI to check code for errors and suggest improvements.
+
+### Comparison of Tools, Resources, and Prompts
+
+| Feature | Purpose | Example |
+|---|---|---|
+| Tools | Perform actions | Send an email |
+| Resources | Provide information | Read a PDF |
+| Prompts | Provide reusable instructions | Code review template |
+
+---
+
+# 4. How Does MCP Work?
+
+Let's understand the working process step by step.
+
+1. The user sends a query to the AI application.
+2. The LLM understands the user's request.
+3. If external information or an action is required, the AI application uses an MCP Client.
+4. The MCP Client communicates with the appropriate MCP Server.
+5. The MCP Server provides the requested capability.
+6. If a tool is requested, the MCP Server executes the tool.
+7. The result is sent back to the MCP Client.
+8. The AI uses the result to generate the final response.
+
+### 🔄 Working Flowchart
+
+```mermaid
+flowchart TD
+    A([User Query]) --> B[AI Application]
+    B --> C[LLM]
+    C --> D{External Information Required?}
+
+    D -->|No| E[Generate Response]
+
+    D -->|Yes| F[MCP Client]
+    F --> G[MCP Server]
+    G --> H[Execute Tool or Access Resource]
+    H --> I[Return Result]
+    I --> F
+    F --> C
+
+    C --> J[Generate Final Response]
+    E --> K([User])
+    J --> K
+```
+
+---
+
+# 5. Real-World Example of MCP
+
+### Scenario: AI Assistant Connected to GitHub
+
+Imagine you have an AI chatbot connected to GitHub through a GitHub MCP Server.
+
+**User Query:**
+
+"Find my recent GitHub repositories and summarize their purpose."
+
+### Working Process
+
+1. The user asks the AI assistant to find recent repositories.
+2. The LLM understands that GitHub access is required.
+3. The MCP Client connects to the GitHub MCP Server.
+4. The GitHub MCP Server uses its available tools to retrieve repository information.
+5. The repository information is returned to the AI application.
+6. The LLM analyzes the information.
+7. The AI provides a summary of the repositories.
+
+### Flowchart
+
+```mermaid
+flowchart TD
+    A([User Query]) --> B[AI Assistant]
+    B --> C[LLM]
+    C --> D[MCP Client]
+    D --> E[GitHub MCP Server]
+    E --> F[GitHub API]
+    F --> G[Repository Information]
+    G --> E
+    E --> D
+    D --> H[LLM Summarizes Data]
+    H --> I([Final Response])
+```
+
+---
+
+# 6. MCP vs Traditional Tool Integration
+
+| Feature | Traditional Integration | MCP |
+|---|---|---|
+| Communication | Custom integration for each service | Standardized protocol |
+| Reusability | Often requires additional integration work | MCP servers can be reused |
+| Flexibility | Depends on implementation | Supports standard capabilities |
+| Scalability | Integrations can become difficult to manage | Multiple MCP servers can be connected |
+| Development | Separate integration logic | Common communication protocol |
+
+---
+
+# 7. MCP vs LangChain Tools vs LangGraph ToolNode
+
+These three concepts are related, but they perform different tasks.
+
+| Component | Purpose |
+|---|---|
+| LangChain Tools | Define functions that an LLM can call. |
+| LangGraph ToolNode | Executes tool calls inside a LangGraph workflow. |
+| MCP | Provides a standard way to connect AI applications with external services. |
+
+### Important Point
+
+MCP does not replace LangChain or LangGraph.
+
+We can use MCP with LangChain and LangGraph to connect external tools and services to our AI applications.
+
+### Simple Flowchart
+
+```mermaid
+flowchart TD
+    A[AI Application] --> B[LangChain / LangGraph]
+    B --> C[MCP Client]
+    C <--> D[MCP Server]
+    D --> E[External Tools]
+    D --> F[Databases]
+    D --> G[External Services]
+```
+
+---
+
+# 8. 🧠 Important Points to Remember
+
+- MCP stands for **Model Context Protocol**.
+- MCP is an open protocol used to connect AI applications with external services.
+- MCP follows a Client-Server Architecture.
+- MCP has three main components:
+  1. MCP Host
+  2. MCP Client
+  3. MCP Server
+- MCP servers can expose three main capabilities:
+  1. Tools
+  2. Resources
+  3. Prompts
+- Tools are used to perform actions.
+- Resources are used to access information.
+- Prompts are reusable instruction templates.
+- MCP can be integrated with LangChain and LangGraph.
+
+### ⭐ Easy Way to Remember
+
+**MCP = A Bridge Between AI and External Services.**
+
+```text
+AI Application
+      |
+      v
+  MCP Client
+      |
+      v
+  MCP Server
+      |
+      v
+External Tools / APIs / Databases
+```
+
+**Real-world analogy:**
+
+Think of MCP like a USB-C port.
+
+Just as USB-C provides a standard way to connect different devices, MCP provides a standard way for AI applications to connect with different external services.
+
+-------------------------------------------------------------------------------
+
+
+# ⚡ What are Async and Await in Python?
+
+**Async and Await** are Python keywords used to write asynchronous code.
+
+They allow a program to perform other tasks while waiting for an operation to complete, instead of blocking the entire execution.
+
+They are especially useful for:
+- API calls
+- Database operations
+- Network requests
+- File operations (when using asynchronous libraries)
+- Handling multiple user requests
+- Building AI applications and chatbots
+
+## 1. What is Synchronous Programming?
+
+Synchronous programming means executing instructions one after another.
+
+A task must finish before the next task starts.
+
+### Example
+
+```python
+import time
+
+def task1():
+    print("Task 1 Started")
+    time.sleep(3)
+    print("Task 1 Completed")
+
+def task2():
+    print("Task 2 Started")
+    print("Task 2 Completed")
+
+task1()
+task2()
+```
+
+**Output:**
+
+```text
+Task 1 Started
+(wait for 3 seconds)
+Task 1 Completed
+Task 2 Started
+Task 2 Completed
+```
+
+**Problem:** Task 2 has to wait until Task 1 finishes, even though Task 1 is just waiting.
+
+## 2. What is Asynchronous Programming?
+
+Asynchronous programming allows a program to switch to another task while the current task is waiting for an operation to complete.
+
+Instead of blocking the entire program, it allows other tasks to make progress.
+
+### Example
+
+```python
+import asyncio
+
+async def task1():
+    print("Task 1 Started")
+    await asyncio.sleep(3)
+    print("Task 1 Completed")
+
+async def task2():
+    print("Task 2 Started")
+    print("Task 2 Completed")
+
+async def main():
+    await asyncio.gather(task1(), task2())
+
+asyncio.run(main())
+```
+
+**Possible Output:**
+
+```text
+Task 1 Started
+Task 2 Started
+Task 2 Completed
+(wait for 3 seconds)
+Task 1 Completed
+```
+
+Here, Task 2 can execute while Task 1 is waiting.
+
+---
+
+## 3. What is Async?
+
+`async` is a keyword used to define an asynchronous function.
+
+A function defined using `async def` is called a coroutine function.
+
+### Syntax
+
+```python
+async def function_name():
+    # Asynchronous operations
+    pass
+```
+
+**Example:**
+
+```python
+async def greet():
+    print("Hello!")
+```
+
+Important points:
+- `async def` defines a coroutine function.
+- Calling it creates a coroutine object.
+- The coroutine needs to be awaited or scheduled to execute.
+
+## 4. What is Await?
+
+`await` is a keyword used inside an asynchronous function to wait for an awaitable operation to complete.
+
+While waiting, the event loop can run other available tasks.
+
+### Syntax
+
+```python
+async def function_name():
+    result = await some_async_operation()
+```
+
+**Example:**
+
+```python
+import asyncio
+
+async def fetch_data():
+    print("Fetching data...")
+    await asyncio.sleep(2)
+    print("Data received!")
+
+asyncio.run(fetch_data())
+```
+
+**Output:**
+
+```text
+Fetching data...
+(wait for 2 seconds)
+Data received!
+```
+
+Important points:
+- `await` is generally used inside an `async def` function.
+- It suspends the current coroutine until the awaited operation completes.
+- Other tasks can run during that waiting time.
+- `await` does not automatically make a blocking function asynchronous.
+
+---
+
+## 5. How Async and Await Work Together
+
+1. `async` defines an asynchronous function.
+2. The function is called and produces a coroutine.
+3. The event loop schedules the coroutine.
+4. When the coroutine encounters `await`, it suspends while waiting for the operation.
+5. The event loop can execute other ready tasks.
+6. Once the awaited operation completes, the suspended coroutine resumes.
+
+### 🔄 Flowchart
+
+```mermaid
+flowchart TD
+    A([Start]) --> B[Define async function]
+    B --> C[Run coroutine using event loop]
+    C --> D[Execute statements]
+    D --> E{Await encountered?}
+    E -->|No| F[Continue execution]
+    E -->|Yes| G[Suspend current coroutine]
+    G --> H[Event loop runs other tasks]
+    H --> I[Awaited operation completes]
+    I --> J[Resume suspended coroutine]
+    J --> F
+    F --> K{More statements?}
+    K -->|Yes| D
+    K -->|No| L([Finish])
+```
+
+---
+
+## 6. Difference Between Synchronous and Asynchronous Programming
+
+| Feature | Synchronous | Asynchronous |
+|---|---|---|
+| Execution | One operation at a time | Multiple tasks can make progress |
+| Waiting | Blocks the current execution flow | Suspends the current coroutine |
+| Performance | Can be slower for I/O-heavy workloads | Can improve I/O concurrency |
+| Keywords | Normal functions | `async` and `await` |
+| Best Use | Simple sequential operations | API calls, network requests, database operations |
+
+---
+
+## 7. Real-World Example 🌍
+
+Imagine you are building an AI chatbot.
+
+When a user sends a question, your application needs to call an LLM API.
+
+The API may take a few seconds to respond.
+
+**Without Async:**
+- The application waits for the API response.
+- The current execution flow is blocked.
+- Other work may have to wait.
+
+**With Async:**
+- The application sends the API request.
+- While waiting for the response, the event loop can process other tasks.
+- When the API responds, the coroutine resumes.
+- The chatbot displays the response.
+
+### Flowchart
+
+```mermaid
+flowchart TD
+    A([User sends query]) --> B[Chatbot receives query]
+    B --> C[Send asynchronous API request]
+    C --> D[Await API response]
+    D --> E[Event loop handles other tasks]
+    E --> F[API response received]
+    F --> G[Process response]
+    G --> H([Display answer])
+```
+
+---
+
+## 8. Example: Calling Multiple APIs Concurrently
+
+Suppose you need to retrieve data from three different APIs.
+
+Instead of waiting for each API one by one, you can run the requests concurrently.
+
+```python
+import asyncio
+
+async def api1():
+    print("API 1 Started")
+    await asyncio.sleep(3)
+    print("API 1 Completed")
+
+async def api2():
+    print("API 2 Started")
+    await asyncio.sleep(2)
+    print("API 2 Completed")
+
+async def api3():
+    print("API 3 Started")
+    await asyncio.sleep(1)
+    print("API 3 Completed")
+
+async def main():
+    await asyncio.gather(
+        api1(),
+        api2(),
+        api3()
+    )
+
+asyncio.run(main())
+```
+
+**Possible Output:**
+
+```text
+API 1 Started
+API 2 Started
+API 3 Started
+API 3 Completed
+API 2 Completed
+API 1 Completed
+```
+
+**Explanation:**
+
+- API 1 takes 3 seconds.
+- API 2 takes 2 seconds.
+- API 3 takes 1 second.
+- All three operations make progress concurrently.
+- The total waiting time is approximately 3 seconds instead of 6 seconds.
+
+*Note: This example simulates waiting using `asyncio.sleep()`. Real API calls need an asynchronous HTTP client, such as `httpx.AsyncClient` or `aiohttp`.*
+
+---
+
+## 9. Important Points to Remember 🧠
+
+1. `async` is used to define asynchronous functions.
+2. `await` is used to wait for an awaitable operation.
+3. An async function returns a coroutine when called.
+4. The event loop manages and schedules asynchronous tasks.
+5. `asyncio.gather()` can run multiple awaitables concurrently.
+6. Async programming is especially useful for I/O-bound operations.
+7. Async programming does not automatically make CPU-intensive tasks faster.
+8. Using `await` with a normal blocking function does not make that function non-blocking.
+
+### ⭐ Easy Way to Remember
+
+- **async** → Defines a function that can run asynchronously.
+- **await** → Waits for an asynchronous operation while allowing other tasks to run.
+- **Event Loop** → Manages and schedules asynchronous tasks.
+- **asyncio.gather()** → Runs multiple awaitables concurrently.
+
+
+
+
+# 🔌 What is MCP (Model Context Protocol)?
+
+## 1. Introduction
+
+MCP stands for **Model Context Protocol**.
+
+MCP is an open standard protocol that allows AI applications (LLMs) to connect with external tools, data sources, and services.
+
+In simple words, MCP acts as a bridge between an AI application and external systems.
+
+Using MCP, an AI model can interact with external tools such as:
+- File systems
+- Databases
+- Web search
+- APIs
+- Calculator
+- GitHub
+- Weather services
+
+### Real-World Example
+
+Imagine you ask an AI assistant:
+
+"Add 100 and 200."
+
+The AI model itself may not need to perform the calculation. It can request an arithmetic tool through MCP.
+
+The tool performs the calculation and returns `300` to the AI application.
+
+---
+
+## 2. Why Do We Need MCP?
+
+Without MCP, developers often need to write separate integrations for connecting AI applications with different tools.
+
+MCP provides a standardized way to connect AI applications with external systems.
+
+### Benefits of MCP
+
+1. **Standardization:** Provides a common protocol for connecting AI applications with tools and data.
+2. **Reusability:** The same MCP server can be connected to different MCP clients.
+3. **Flexibility:** Supports different tools and data sources.
+4. **Scalability:** Makes it easier to add new tools and services.
+5. **Separation of Concerns:** Keeps tool implementation separate from the AI application.
+
+---
+
+## 3. Architecture of MCP
+
+MCP mainly consists of three components:
+
+### 1. MCP Host
+
+- The application in which the AI assistant operates.
+- Manages the AI model and MCP clients.
+- Examples: Claude Desktop and other MCP-enabled AI applications.
+
+### 2. MCP Client
+
+- Created and managed by the MCP Host.
+- Establishes a connection with an MCP Server.
+- Sends requests and receives responses.
+
+### 3. MCP Server
+
+- Provides tools, resources, and prompts to the MCP Client.
+- Connects to external systems and performs requested operations.
+- Examples: Calculator server, database server, and file system server.
+
+### MCP Architecture Diagram
+
+```mermaid
+flowchart TD
+    A[User] --> B[MCP Host / AI Application]
+    B --> C[AI Model]
+    B --> D[MCP Client]
+    D <-->|MCP Protocol| E[MCP Server]
+    E --> F[External Tools / APIs / Database]
+    F --> E
+    E --> D
+    D --> B
+    B --> A
+```
+
+---
+
+## 4. How Does MCP Work?
+
+MCP works through communication between the Host, Client, and Server.
+
+### Step-by-Step Working
+
+1. **User Request:** The user gives a request to the AI application.
+
+2. **AI Understanding:** The AI model understands the user's request and identifies whether an external tool is required.
+
+3. **Tool Discovery:** The MCP Client communicates with the MCP Server and discovers the available tools.
+
+4. **Tool Selection:** The AI model selects the appropriate tool based on the user's request.
+
+5. **Tool Execution Request:** The MCP Client sends a tool execution request to the MCP Server.
+
+6. **Tool Execution:** The MCP Server executes the requested operation.
+
+7. **Result Returned:** The MCP Server sends the result back to the MCP Client.
+
+8. **Final Response:** The AI model uses the result and provides an answer to the user.
+
+### Working Flowchart
+
+```mermaid
+flowchart TD
+    A[User Sends Request] --> B[AI Model Understands Request]
+    B --> C{External Tool Required?}
+    C -->|No| D[Generate Direct Response]
+    C -->|Yes| E[MCP Client]
+    E --> F[MCP Server]
+    F --> G[Execute Requested Tool]
+    G --> H[Return Tool Result]
+    H --> I[AI Model Processes Result]
+    I --> J[Final Response to User]
+    D --> J
+```
+
+---
+
+## 5. Core Features of MCP
+
+MCP servers can expose three important capabilities:
+
+### 1. Tools
+
+- Tools are executable functions that an AI application can request.
+- They allow AI applications to perform operations.
+
+Examples:
+- Addition
+- Subtraction
+- Web search
+- Sending emails
+- Querying databases
+
+### 2. Resources
+
+- Resources provide data or information to an AI application.
+- They are generally used to expose contextual information.
+
+Examples:
+- Files
+- Database records
+- Documents
+- Application data
+
+### 3. Prompts
+
+- Prompts are reusable prompt templates provided by an MCP Server.
+- They help standardize common interactions with an AI model.
+
+Examples:
+- Code review prompt
+- Summarization prompt
+- Report generation prompt
+
+---
+
+## 6. Example: Arithmetic MCP Server
+
+Consider an arithmetic MCP Server that provides the following tools:
+
+- `add()` – Performs addition.
+- `subtract()` – Performs subtraction.
+- `multiply()` – Performs multiplication.
+- `divide()` – Performs division.
+- `power()` – Calculates powers.
+- `modulus()` – Calculates the remainder.
+
+Suppose the user asks:
+
+"Calculate 100 + 200."
+
+The following process happens:
+
+1. The AI model understands that addition is required.
+2. The AI application requests the `add` tool.
+3. The MCP Client sends the request to the Arithmetic MCP Server.
+4. The server executes `add(100, 200)`.
+5. The server returns `300`.
+6. The AI model generates the final response.
+
+### Example Flow
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant H as MCP Host
+    participant M as AI Model
+    participant C as MCP Client
+    participant S as Arithmetic MCP Server
+
+    U->>H: Calculate 100 + 200
+    H->>M: Understand request
+    M-->>H: Use add tool
+    H->>C: Request add(100, 200)
+    C->>S: Call add tool
+    S->>S: Execute addition
+    S-->>C: Return 300
+    C-->>H: Tool result
+    H->>M: Provide result
+    M-->>H: Final answer
+    H-->>U: The answer is 300
+```
+
+---
+
+## 7. MCP vs Traditional API Integration
+
+| MCP | Traditional API Integration |
+|---|---|
+| Standardized protocol for AI application context and tool integration. | Developers integrate individual APIs using their respective interfaces. |
+| Supports tools, resources, and prompts. | Usually exposes application-specific endpoints. |
+| Uses MCP clients and servers. | Uses API clients and servers. |
+| Designed for interoperability between MCP-compatible applications and servers. | Integration depends on the API and its implementation. |
+
+---
+
+## 8. Key Takeaways
+
+- MCP stands for Model Context Protocol.
+- MCP is an open standard for connecting AI applications with external tools and data.
+- MCP has three main architectural components: Host, Client, and Server.
+- MCP servers can expose Tools, Resources, and Prompts.
+- MCP makes external integrations more standardized and reusable.
+- MCP does not replace the AI model; it provides a standardized way for AI applications to access external capabilities.
