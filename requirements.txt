@@ -36,3 +36,5 @@ fastmcp
 pypdf
 faiss-cpu
 langchain-ollama
+
+numexpr
