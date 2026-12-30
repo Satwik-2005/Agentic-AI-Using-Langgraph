@@ -4715,3 +4715,528 @@ flowchart TD
 
 -----------------------------------------------------------
 
+
+# 🔷 Subgraphs in LangGraph
+
+## 1. What are Subgraphs?
+
+A **Subgraph in LangGraph is a graph embedded inside another graph and executed as a node within the parent graph.**
+
+In simple words, a subgraph is a smaller workflow that is placed inside a bigger workflow.
+
+Instead of creating one large graph containing every operation, we can divide the workflow into smaller, independent graphs called subgraphs.
+
+Each subgraph handles a particular responsibility.
+
+### Simple Example
+
+Imagine you are building an AI-powered customer support system.
+
+The main graph may contain:
+
+1. User request.
+2. Understand the request.
+3. Process the request.
+4. Generate the final response.
+
+Inside the processing stage, we may have separate subgraphs:
+
+- Research Subgraph
+- Billing Subgraph
+- Customer Support Subgraph
+
+Each subgraph performs its own operations.
+
+### Subgraph Architecture
+
+```mermaid
+flowchart TD
+    A["Main Graph"] --> B["User Request"]
+    B --> C["Understand Request"]
+    C --> D{"Select Workflow"}
+    D --> E["Research Subgraph"]
+    D --> F["Billing Subgraph"]
+    D --> G["Support Subgraph"]
+    E --> H["Final Response"]
+    F --> H
+    G --> H
+```
+
+Here, each subgraph is a smaller graph that performs a specific task within the main graph.
+
+---
+
+## 2. Understanding Subgraphs with a Simple Diagram
+
+A subgraph can contain multiple nodes and edges.
+
+For example:
+
+```mermaid
+flowchart TD
+    A["Parent Graph"] --> B["Subgraph 1"]
+    A --> C["Subgraph 2"]
+
+    subgraph SG1["Subgraph 1"]
+        D["Node A"] --> E["Node B"]
+        E --> F["Node C"]
+    end
+
+    subgraph SG2["Subgraph 2"]
+        G["Node X"] --> H["Node Y"]
+        H --> I["Node Z"]
+    end
+```
+
+The parent graph treats each compiled subgraph as a node.
+
+---
+
+## 3. Why Are Subgraphs Needed?
+
+Consider a simple AI application:
+
+```text
+User → LLM → Output
+```
+
+This workflow looks simple.
+
+But real-world AI applications require several additional operations, such as:
+
+- Tool Calls
+- RAG (Retrieval-Augmented Generation)
+- Conditional Routing
+- Retries
+- Memory
+- HITL (Human-in-the-Loop)
+- Evaluation
+- Guardrails
+
+If we implement everything inside one large graph, the workflow becomes difficult to understand, maintain, and debug.
+
+This is why we use subgraphs.
+
+### Reasons for Using Subgraphs
+
+**1. Modularity**
+
+We can divide a large workflow into smaller workflows.
+
+For example, a research subgraph can independently handle searching, retrieving, and summarizing information.
+
+**2. Reusability**
+
+A subgraph can be reused in different parent graphs.
+
+For example, the same research subgraph can be used by a chatbot and a report-generation agent.
+
+**3. Better Organization**
+
+Each subgraph handles a specific responsibility.
+
+This makes the overall architecture easier to understand.
+
+**4. Independent Development**
+
+Different developers can work on different subgraphs without modifying the entire workflow.
+
+**5. Easier Debugging**
+
+If an error occurs in the research workflow, we can inspect that particular subgraph instead of debugging the entire application.
+
+### Architecture Without Subgraphs
+
+```mermaid
+flowchart TD
+    A["User"] --> B["LLM"]
+    B --> C["Tool Calls"]
+    C --> D["RAG"]
+    D --> E["Conditional Routing"]
+    E --> F["Retries"]
+    F --> G["Memory"]
+    G --> H["HITL"]
+    H --> I["Evaluation"]
+    I --> J["Guardrails"]
+    J --> K["Output"]
+```
+
+### Architecture With Subgraphs
+
+```mermaid
+flowchart TD
+    A["User"] --> B["Main Graph"]
+
+    B --> C["Tool Calling Subgraph"]
+    B --> D["RAG Subgraph"]
+    B --> E["Memory Subgraph"]
+    B --> F["HITL Subgraph"]
+    B --> G["Evaluation Subgraph"]
+    B --> H["Guardrails Subgraph"]
+
+    C --> I["Final Output"]
+    D --> I
+    E --> I
+    F --> I
+    G --> I
+    H --> I
+```
+
+The second approach divides the workflow into smaller, manageable components.
+
+---
+
+## 4. How Do Subgraphs Work in LangGraph?
+
+In LangGraph, we generally follow these steps:
+
+1. Define the state.
+2. Create individual subgraphs.
+3. Add nodes and edges to each subgraph.
+4. Compile each subgraph.
+5. Create the parent graph.
+6. Add the compiled subgraphs as nodes in the parent graph.
+7. Compile and execute the parent graph.
+
+### Practical Example
+
+Let's create a simple workflow containing:
+
+- A parent graph.
+- A greeting subgraph.
+- A response subgraph.
+
+The greeting subgraph prepares a greeting, while the response subgraph generates a final response.
+
+### Step 1: Import Required Libraries
+
+```python
+from typing import TypedDict
+
+from langgraph.graph import StateGraph, START, END
+```
+
+### Step 2: Define the State
+
+```python
+class ChatState(TypedDict):
+    message: str
+    greeting: str
+    response: str
+```
+
+The state stores information shared between nodes.
+
+### Step 3: Create the First Subgraph
+
+```python
+def greeting_node(state: ChatState):
+    return {
+        "greeting": f"Hello! You said: {state['message']}"
+    }
+
+
+greeting_builder = StateGraph(ChatState)
+
+greeting_builder.add_node(
+    "greeting",
+    greeting_node
+)
+
+greeting_builder.add_edge(START, "greeting")
+greeting_builder.add_edge("greeting", END)
+
+greeting_subgraph = greeting_builder.compile()
+```
+
+Here:
+
+- `greeting_builder` creates the subgraph.
+- `greeting_node` performs the greeting operation.
+- `compile()` converts the builder into an executable graph.
+
+### Step 4: Create the Second Subgraph
+
+```python
+def response_node(state: ChatState):
+    return {
+        "response": (
+            state["greeting"] + " How can I help you?"
+        )
+    }
+
+
+response_builder = StateGraph(ChatState)
+
+response_builder.add_node(
+    "response",
+    response_node
+)
+
+response_builder.add_edge(START, "response")
+response_builder.add_edge("response", END)
+
+response_subgraph = response_builder.compile()
+```
+
+This subgraph takes the greeting from the shared state and generates a response.
+
+### Step 5: Create the Parent Graph
+
+```python
+parent_builder = StateGraph(ChatState)
+
+parent_builder.add_node(
+    "greeting_subgraph",
+    greeting_subgraph
+)
+
+parent_builder.add_node(
+    "response_subgraph",
+    response_subgraph
+)
+
+parent_builder.add_edge(
+    START,
+    "greeting_subgraph"
+)
+
+parent_builder.add_edge(
+    "greeting_subgraph",
+    "response_subgraph"
+)
+
+parent_builder.add_edge(
+    "response_subgraph",
+    END
+)
+
+parent_graph = parent_builder.compile()
+```
+
+Notice that we are adding compiled subgraphs directly as nodes in the parent graph.
+
+### Step 6: Execute the Parent Graph
+
+```python
+result = parent_graph.invoke({
+    "message": "Hi"
+})
+
+print(result["response"])
+```
+
+**Output:**
+
+```text
+Hello! You said: Hi How can I help you?
+```
+
+### Complete Workflow Diagram
+
+```mermaid
+flowchart TD
+    A["User Input: Hi"] --> B["Parent Graph"]
+    B --> C["Greeting Subgraph"]
+    C --> D["Greeting Node"]
+    D --> E["Response Subgraph"]
+    E --> F["Response Node"]
+    F --> G["Final Output"]
+```
+
+---
+
+## 5. State Sharing Between Parent Graph and Subgraphs
+
+State sharing is one of the most important concepts in LangGraph subgraphs.
+
+A parent graph and its subgraphs can communicate through state.
+
+There are two common approaches.
+
+### 1. Shared State Schema
+
+When the parent graph and subgraph use the same state keys, the subgraph can be added directly as a node.
+
+Example:
+
+```python
+class State(TypedDict):
+    message: str
+    result: str
+```
+
+Both graphs use the same state schema.
+
+The parent graph passes the state to the subgraph, and the subgraph returns its updates.
+
+### 2. Different State Schemas
+
+Sometimes, the parent graph and subgraph require different state structures.
+
+In that situation, we can create a wrapper node that converts the parent state into the subgraph's input format and maps the output back.
+
+Example:
+
+```python
+class ParentState(TypedDict):
+    user_query: str
+    final_answer: str
+
+
+class ChildState(TypedDict):
+    question: str
+    answer: str
+```
+
+Wrapper node:
+
+```python
+def call_child(state: ParentState):
+
+    result = child_graph.invoke({
+        "question": state["user_query"]
+    })
+
+    return {
+        "final_answer": result["answer"]
+    }
+```
+
+Here, the wrapper performs state transformation between the parent and child graphs.
+
+### State Sharing Diagram
+
+```mermaid
+flowchart TD
+    A["Parent State"] --> B["Wrapper Node"]
+    B --> C["Convert Parent State"]
+    C --> D["Child Graph"]
+    D --> E["Child Result"]
+    E --> F["Convert Child Result"]
+    F --> G["Updated Parent State"]
+```
+
+---
+
+## 6. Practical Real-World Example
+
+Imagine building an AI Research Assistant.
+
+The user asks:
+
+"Research Agentic AI and generate a report."
+
+Instead of implementing everything in one graph, we divide the workflow into subgraphs.
+
+### Main Graph
+
+The main graph manages the complete workflow.
+
+### Research Subgraph
+
+- Searches for information.
+- Retrieves relevant documents.
+- Summarizes research findings.
+
+### Report Generation Subgraph
+
+- Takes the research results.
+- Generates a structured report.
+- Formats the report.
+
+### Evaluation Subgraph
+
+- Checks the report.
+- Identifies missing information.
+- Evaluates output quality.
+
+### Complete Architecture
+
+```mermaid
+flowchart TD
+    A["User Query"] --> B["Main Graph"]
+
+    B --> C["Research Subgraph"]
+    C --> D["Search Information"]
+    D --> E["Retrieve Documents"]
+    E --> F["Summarize Findings"]
+
+    F --> G["Report Generation Subgraph"]
+    G --> H["Generate Report"]
+    H --> I["Format Report"]
+
+    I --> J["Evaluation Subgraph"]
+    J --> K["Check Quality"]
+    K --> L{"Approved?"}
+
+    L -->|Yes| M["Final Report"]
+    L -->|No| G
+```
+
+Each subgraph has its own responsibility, making the overall application modular and easier to maintain.
+
+---
+
+## 7. Subgraphs vs Normal Nodes
+
+| Normal Node | Subgraph |
+|---|---|
+| Performs a specific operation. | Represents an entire workflow. |
+| Usually contains one function or operation. | Contains multiple nodes and edges. |
+| Handles a smaller task. | Handles a larger, related set of tasks. |
+| Added directly to a graph. | A compiled graph can be added as a node. |
+
+---
+
+## 8. Important Points to Remember
+
+1. A subgraph is a graph embedded inside another graph.
+2. A subgraph is treated as a node by its parent graph.
+3. Subgraphs help divide complex workflows into smaller components.
+4. They improve modularity, reusability, and maintainability.
+5. Subgraphs can share state with their parent graph.
+6. Different state schemas can be connected using wrapper nodes.
+7. A subgraph must be compiled before it can be added directly to a parent graph.
+8. Subgraphs are useful for building complex Agentic AI applications.
+
+---
+
+## 9. Final Definition
+
+**Subgraphs in LangGraph are smaller, independently defined workflows that are embedded inside a parent graph and executed as nodes, helping developers build modular, reusable, and maintainable AI applications.**
+
+---
+
+## 10. Quick Revision
+
+### Parent Graph and Subgraph Architecture
+
+```mermaid
+flowchart TD
+    A["Parent Graph"]
+    A --> B["Research Subgraph"]
+    A --> C["Report Subgraph"]
+
+    B --> D["Search"]
+    D --> E["Retrieve"]
+    E --> F["Summarize"]
+
+    C --> G["Generate"]
+    G --> H["Format"]
+    H --> I["Review"]
+
+    F --> J["Final Output"]
+    I --> J
+```
+
+### Remember
+
+- **Parent Graph:** Controls the overall workflow.
+- **Subgraph:** Handles a specific smaller workflow.
+- **Node:** Performs an individual operation.
+- **State:** Stores and transfers information between nodes.
+- **compile():** Converts a graph builder into an executable graph.
+- **invoke():** Executes the graph.
+
+**One important distinction:** Subgraphs are not necessarily separate applications or separate servers. They can be ordinary compiled LangGraph workflows embedded within the same application and connected through shared state.
