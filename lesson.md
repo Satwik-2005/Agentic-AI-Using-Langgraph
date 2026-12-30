@@ -4712,3 +4712,6 @@ flowchart TD
 ## 10. Final Definition
 
 **Human-in-the-Loop (HITL)** is an AI design approach in which humans actively participate in critical stages of an AI workflow to supervise, approve, reject, correct, or guide the decisions and actions of an AI system.
+
+-----------------------------------------------------------
+

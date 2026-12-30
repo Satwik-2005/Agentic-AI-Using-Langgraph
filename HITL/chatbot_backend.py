@@ -42,7 +42,7 @@ from langgraph.types import (
 
 OLLAMA_MODEL = "llama3.2:latest"
 
-ALPHA_VANTAGE_API_KEY = "YOUR_ALPHA_VANTAGE_API_KEY"
+ALPHA_VANTAGE_API_KEY = "AYHQXGHBMTEJXZIB"
 
 
 # ==========================================================
